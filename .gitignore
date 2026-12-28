@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.db
+cosmic_data.txt
+data/
+.DS_Store
