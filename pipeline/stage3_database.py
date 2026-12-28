@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from datetime import datetime
 from stage1_parser import parse_event
@@ -7,6 +8,8 @@ DB_PATH = "data/muon_events.db"
 class MuonLogger:
     def __init__(self, db_path=DB_PATH):
         self.db_path = db_path
+        if db_path != ":memory:":
+            os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
         self.conn = sqlite3.connect(self.db_path)
         self.conn.row_factory = sqlite3.Row
         self._init_db()
@@ -51,13 +54,14 @@ class MuonLogger:
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (
                 datetime.utcnow().isoformat(),
-                event["event_num"],  event["timestamp_s"],
-                event["flag"],       event["adc"],
-                event["sipm_mv"],    event["deadtime_s"],
-                event["temp_c"],     event["press_pa"],
+                event["event"],  event["time"],
+                event["flag"],       event["ADC"],
+                event["SiPM"],    event["deadtime"],
+                event["temperature"],     event["pressure"],
                 event["accel_x"],    event["accel_y"],  event["accel_z"],
                 event["gyro_x"],     event["gyro_y"],   event["gyro_z"],
             ))
+        self.conn.commit()  # without this, nothing is saved to the file
     def query(self, muon_only=False) -> list[dict]:
         clause = "WHERE flag = 1" if muon_only else ""
         rows = self.conn.execute(
@@ -71,8 +75,8 @@ class MuonLogger:
 if __name__ == "__main__":
     logger = MuonLogger(":memory:")
     FAKE = [
-        "1  1234.567  1  2048  1500.0  0.012  23.4  101325  0.01:0.02:1.00  0.1:0.2:0.3",
-        "2  1235.102  0   412   320.5  0.008  23.4  101320  0.01:0.02:1.00  0.1:0.2:0.3",
+        "1\t1234.567\t1\t2048\t1500.0\t0.012\t23.4\t101325\t0.01:0.02:1.00\t0.1:0.2:0.3",
+        "2\t1235.102\t0\t412\t320.5\t0.008\t23.4\t101320\t0.01:0.02:1.00\t0.1:0.2:0.3",
     ]
     for line in FAKE:
         e = parse_event(line)
