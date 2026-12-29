@@ -4,3 +4,5 @@ __pycache__/
 cosmic_data.txt
 data/
 .DS_Store
+waveforms/
+fake_waveforms/
