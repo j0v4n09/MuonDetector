@@ -8,15 +8,11 @@ SAMPLE_LINES = [
 ]
 
 
-
 def parse_event(line: str) -> dict|None:
     if line.startswith("#") or line.startswith("Event") or not line.strip():
         return None
     try:
-        #print(f"[parse_event] Parsing line: {line.strip()}")  # Debug print
         parts = [p.strip() for p in line.split("\t")]
-        #print(f"[parse_event] Parts: {parts}")  # Debug print
-        #print(f"[parse_event] Accel: {parts[8]}")  # Debug print
         ax, ay, az = parts[8].split(":")
         gx, gy, gz = parts[9].split(":")
         return {
@@ -36,16 +32,8 @@ def parse_event(line: str) -> dict|None:
             "gyro_z":      float(gz),
         }
     except (ValueError, IndexError):
-        #print(f"[parse_event] Failed to parse line: {line.strip()}")  # Debug print
         return None
     
-# events = [e for line in SAMPLE_LINES if (e := parse_event(line)) is not None]
-
-# with open("data/events.csv", "w", newline="") as f:
-#     writer = csv.DictWriter(f, fieldnames=events[0].keys())
-#     writer.writeheader()
-#     writer.writerows(events)
 
 
     
-# print(f"Parsed {len(events)} events and saved to events.csv")

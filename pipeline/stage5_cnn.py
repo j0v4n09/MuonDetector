@@ -1,16 +1,6 @@
 """
-Stage 5: a 1D CNN that looks at the shape of a pulse and guesses
-whether both detectors fired.
-
-Two inputs:
-  the pulse divided by its height  -> 1D convolutions (rise, fall, bumps)
-  the FFT of the same pulse        -> a small dense layer (how fast it wiggles)
-
-Dividing by the height matters. Muons tend to make bigger pulses, so without it the
-network could just learn "big = muon", which needs no network. The height-only score is
-printed next to the CNN's: if the CNN doesn't beat it, shape isn't adding anything.
-
-Run:  python pipeline/stage5_cnn.py data/pulses.npz
+Stage 5: a 1D CNN that looks at the shape of a pulse and guesses whether both detectors
+fired.
 """
 import sys
 
@@ -32,7 +22,10 @@ def split_by_time(n, train=0.6, val=0.2):
 
 
 def auc(scores, labels):
-    """Chance that a random coincident pulse scores higher than a random single one. 0.5 = guessing."""
+    """
+    Chance that a random coincident pulse scores higher than a random single one. 0.5 =
+    guessing.
+    """
     pos, neg = scores[labels == 1], scores[labels == 0]
     diff = pos[:, None] - neg[None, :]
     return float((diff > 0).mean() + 0.5 * (diff == 0).mean())

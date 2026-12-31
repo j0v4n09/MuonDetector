@@ -22,14 +22,13 @@ class FileSerial:
     def readline(self):
         # Read a line from the file
         line = self.file.readline()
-        #print(f"[file mode] Read line: {line.strip()}")  # Debug print
         
         # If we reach the end of the file, loop back to the beginning
         if not line:
             self.file.seek(0)
             line = self.file.readline()
             
-        # Simulate a real-time delay between readings 
+        # Simulate a real-time delay between readings
         time.sleep(0.5) 
         
         return line.encode('utf-8')
@@ -50,10 +49,6 @@ def open_serial(port=PORT):
     print(f"[connected] {port} at {BAUD_RATE} baud\n")
     return ser
 
-# def read_serial_data():
-#     with serial.Serial(PORT, BAUD_RATE, timeout=1) as ser:
-#         while True:
-#             line = ser.readline().decode('utf-8').strip()
 
 def terminal_monitor(ser, event_queue, stop_event):
     print(f"{'Time(s)':>10}  {'ADC':>5}  {'Flag':>5}  {'Press(Pa)':>10}  {'Accel_Z':>8}")
@@ -66,7 +61,6 @@ def terminal_monitor(ser, event_queue, stop_event):
         if not raw or raw.startswith("#") or raw.startswith("Event"):
             continue
         event = parse_event(raw)
-        #print(f"[terminal] Raw: {raw}  | Parsed: {event}")  # Debug print
 
         if event:
             # Live terminal output
@@ -79,16 +73,13 @@ def terminal_monitor(ser, event_queue, stop_event):
             event_queue.append(event) 
 
 
-
 def run_live_plot(event_queue, stop_event):
     """
-    Live updating 2-panel plot:
-      Left:  rolling muon rate (events per 60s window)
-      Right: ADC amplitude histogram of all events
-    Updates every 1 second via FuncAnimation.
+    Live updating 2-panel plot: Left: rolling muon rate (events per 60s window) Right: ADC
+    amplitude histogram of all events Updates every 1 second via FuncAnimation.
     """
-    WINDOW = 60   # seconds for rolling rate window
-    rate_times = collections.deque(maxlen=10000) # Increased maxlen just in case
+    WINDOW = 60  # seconds for rolling rate window
+    rate_times = collections.deque(maxlen=10000)  # Increased maxlen just in case
     all_adc = collections.deque(maxlen=5000) 
     
     # Use a list so it's mutable inside the nested update() function
@@ -105,10 +96,10 @@ def run_live_plot(event_queue, stop_event):
             print(f"[plot update] Event: {e['event']}, Time: {e['time']:.3f}, ADC: {e['ADC']}, Flag: {e['flag']}")
    
             if e["flag"] == 1:
-                rate_times.append(t_module.time()) # Track exactly when we processed it
+                rate_times.append(t_module.time())  # Track exactly when we processed it
                 total_muons[0] += 1
 
-        now = t_module.time() # Use real-world epoch time
+        now = t_module.time()  # Use real-world epoch time
         cutoff = now - WINDOW
 
 
@@ -147,8 +138,6 @@ def run_live_plot(event_queue, stop_event):
     return ani
 
 
-
-
 if __name__ == "__main__":
     print("[starting] CosmicWatch v3X Live Monitor")
     ser = open_serial(PORT)
@@ -171,8 +160,5 @@ if __name__ == "__main__":
         reader_thread.join()
         ser.close()
             
-
-
-
 
 

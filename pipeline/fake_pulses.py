@@ -1,10 +1,4 @@
-"""
-Simulated pulses, only for checking that stages 4 and 5 run.
-The rise times, decay times and rates below are guesses, NOT measurements,
-so an accuracy score on this data says nothing about the real detector.
-
-Run:  python pipeline/fake_pulses.py fake_waveforms/ 400
-"""
+"""Simulated pulses, only for checking that stages 4 and 5 run."""
 import sys
 from pathlib import Path
 

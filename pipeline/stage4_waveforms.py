@@ -1,18 +1,11 @@
 """
 Stage 4: turn Hantek captures into a labeled dataset.
 
-Scope setup
-  CH1 = detector A pulse at TP1   (this is what the CNN sees)
-  CH2 = detector B pulse at TP1   (only used to make the label)
-  Trigger on CH1, rising edge. Save each capture as a CSV in waveforms/
+CH1 is detector A at TP1, CH2 is detector B. Trigger on CH1, rising edge.
+Label 1: both fired within COINCIDENCE_S. Label 0: only A fired, which can
+still be a real muon that missed B.
 
-Label
-  1 = both detectors fired within COINCIDENCE_S of each other (a muon went through both)
-  0 = only detector A fired (noise, or a particle that missed B)
-
-Label 0 is not pure noise: a real muon can hit A and miss B.
-
-Run:  python pipeline/stage4_waveforms.py waveforms/ data/pulses.npz
+    python pipeline/stage4_waveforms.py waveforms/ data/pulses.npz
 """
 import csv
 import sys
@@ -20,15 +13,15 @@ from pathlib import Path
 
 import numpy as np
 
-N_SAMPLES = 256          # every pulse is resampled to this many points
-BEFORE_S = 0.5e-6        # how much time to keep before the trigger
-AFTER_S = 3.5e-6         # and after it
-THRESHOLD_V = 0.010      # a pulse has to rise this far above the baseline (tune this)
-COINCIDENCE_S = 1.0e-6   # how close together two hits must be to count as one muon
+N_SAMPLES = 256  # every pulse is resampled to this many points
+BEFORE_S = 0.5e-6  # how much time to keep before the trigger
+AFTER_S = 3.5e-6  # and after it
+THRESHOLD_V = 0.010  # a pulse has to rise this far above the baseline (tune this)
+COINCIDENCE_S = 1.0e-6  # how close together two hits must be to count as one muon
 
 
 def read_capture(path):
-    """Read a scope CSV: time, CH1, CH2. Skips header lines."""
+    """Read a scope CSV: time, CH1, CH2."""
     rows = []
     with open(path, newline="", encoding="utf-8", errors="ignore") as f:
         for row in csv.reader(f):
